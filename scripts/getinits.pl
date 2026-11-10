@@ -1,6 +1,8 @@
 #!perl
 
 # @(#) $Id$ 
+# 2026-11-09: differentiate between -c and -p
+# 2026-11-05: squares; *KR=83
 # 2026-07-10: with read_b_file in any case; *MB=69
 # 2026-06-16: but not more than 32 terms; *HA=69
 # 2026-05-22: not only 4 terms; *TP=77
@@ -12,7 +14,9 @@
 #:#   perl getinits.pl [-p parmno] infile.seq4 > outfile.seq4
 #:#       -c 4      column number behind $aseqno (default = 4 = $(PARM2))
 #:#       -m max    replace by at most max terms
+#:#       -p 2      column number behind $aseqno, $callcode, $offset (default = 2 = $(PARM2))
 #:#       -q        quotes around the term list (default: without quotes)
+#:#       -sq       square bracket around the term list
 #:#
 #:# Cf. holinits.pl; Read b-files from $(COMMON)/bfile.
 #:# seq4 records are (aseqno, callcode, parms[0]=offset, parms[1..n]).
@@ -34,6 +38,7 @@ my $col       = 4; # operate on this parameter
 my $nok       = 0;
 my $debug     = 0;
 my $quoted    = 0; # default 
+my $squares   = 0;
 my $HIGH      = 19470629; # no b-file has so many terms
 my $max_count = $HIGH;
 
@@ -44,10 +49,14 @@ while (scalar(@ARGV) > 0 and ($ARGV[0] =~ m{\A[\-\+]})) {
         $debug     =  shift(@ARGV);
     } elsif ($opt  =~ m{m}) {
         $max_count =  shift(@ARGV);
-    } elsif ($opt  =~ m{[cp]}) {
+    } elsif ($opt  =~ m{[c]}) {
         $col       =  shift(@ARGV);
-    } elsif ($opt  =~ m{q}) {
+    } elsif ($opt  =~ m{[p]}) {
+        $col       =  shift(@ARGV) + 2;
+    } elsif ($opt  =~ m{\Aq}) {
         $quoted    =  1;
+    } elsif ($opt  =~ m{sq}) {
+        $squares   =  1;
     } else {
         die "invalid option \"$opt\"\n";
     }
@@ -59,9 +68,9 @@ while (<>) {
     if (m{\AA\d+\t}) { # assume seq4 format
         s/\s+\Z//;
         my $line = $_;
-        my (@parms) = split(/\t/, "$line\t\t", -1);
-        my $aseqno = $parms[0];
-        my $inits = $parms[$col];
+        my (@parms) = split(/\t/, "$line\t\t\t0", -1);
+        my $aseqno  = $parms[0];
+        my $inits   = $parms[$col];
         if (0) {
         } elsif ($inits =~ m{\A\s*\Z}) { # empty - read the whole b-file
             &read_b_file($aseqno, $HIGH);
@@ -77,7 +86,13 @@ while (<>) {
             &read_b_file($aseqno, $inits);
         }
         my $termlist = join(",", @terms);
-        $parms[$col] = ($quoted || length($termlist) == 0) ? "\"$termlist\"" : $termlist;
+        $parms[$col] = $termlist;
+        if (0) {
+        } elsif ($quoted || length($termlist) == 0) {
+            $parms[$col] = "\"$termlist\"";
+        } elsif ($squares) {
+            $parms[$col] = "\[$termlist\]";
+        }
         print join("\t", @parms) . "\n";
     } else { # no seq4
         print;

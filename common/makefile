@@ -1278,6 +1278,11 @@ bern_harm:
 	grep -Pi "Bernoulli|Harmonic" jcat25.txt | grep -P "Numerator|Denominator" | grep -v "armonic mean" | grep -P "^%[NF]" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
+binom:
+	grep -P "a\(n\) *\= *([n\d]+\*)?binomial\([n\d\- \+\*\,]+\)" joeis_names.txt \
+	| grep -vP "LinearRecurrence|HolonomicRecurrenc|GeneratingFunction" \
+	| cut -f1-3,5,6 | endirect | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
 bn:
 	grep -P "\b[bcr]\(n\) *\=" jcat25.txt | grep -P "\b[bcr]\(n *\- *1\)" | grep -P "^%[NF]" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
@@ -1300,6 +1305,10 @@ charfun:
 	make seq LIST=$@.tmp
 	$(DBAT) "SELECT aseqno, name FROM asname WHERE aseqno IN (SELECT aseqno from seq) ORDER BY 1;" \
 	| endirect | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
+cofrsxxx:
+	grep -P "ontinued fraction expansion of [^s]*sqrt(\d+\)[^\.]" joeis_names.txt \
+	| cut -f1-5,7 | sed -e "s/nyi //" | endirect | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 columns:
 	grep -P "Columns|Rows|Main diagonal [^o]" jcat25.txt | grep -P "^#[CY]" | grep € | endirect \
@@ -1326,10 +1335,9 @@ count10:
 	grep -Pi "less than 10\^n" jcat25.txt | grep -P "^%[NFCY]" | grep -v € | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-	
-decfrac:
-	grep -P "Decimal expansion of \d+\/\d+\." joeis_names.txt \
-	| cut -f1,3,5,6,7 > $@.tmp
+dexfract:
+	grep -P "(ecimal|inary|ernary) expansion of \-?\d+\/\d+\." jcat25.txt | endirect\
+	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 deincreasing:
 	grep -P "decreasing|increasing" jcat25.txt | grep -Pi "digits" | grep -P "^%[NF]" \
