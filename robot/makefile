@@ -174,7 +174,8 @@ pjotr: # a robot
 	cd $(FISCHER)/aman  ; cat lrlink.man   >> $@.man
 	make                      pricesub # A082192
 	cd $(FISCHER)/aman  ; cat pricesub.man >> $@.man
-	cd $(FISCHER)  ; make CC=$@ pegel ; make ro ; make CC=$@ tel ap
+	cd $(FISCHER)  ; make CC=$@ pegel ; make ro ; make CC=$@ tel ap 
+	e $(FISCHER)/aman/$@.man
 #	cd $(FISCHER)  ; make as
 #========
 filfix: # fixed points of seq
@@ -207,7 +208,7 @@ lrlink2: # get 'order' initial terms
 	cp -v    $@.tmp $(FISCHER)/aman/lrlink.man
 #----
 pricesub: pricesub1 pricesub2
-	grep -P "^A" pricesub2.tmp | tee $(FISCHER)/aman/$@.man
+	grep -P "^A\d" pricesub2.tmp | tee $(FISCHER)/aman/$@.man
 pricesub1:
 	grep -E "(Numbers|Integers)" $(COMMON)/joeis_names.txt \
 	| grep -E 'ers [a-z] (such that|for which) ' \
@@ -226,6 +227,30 @@ pricesub2:
 	| endirect \
 	| sed -e "s/J082182/A082182/g" \
 	>        $@.tmp
+	wc -l    $@.tmp
+#----
+# Evaluate Jianing Song's Wiki page for applications of A082182
+songwiki: songwiki1 songwiki2 songwiki3 songwiki4
+songwiki1: # get all from the Wiki list
+	wget -O $@.html "https://oeis.org/wiki/Primes_of_the_form_(a%5En%2Bb%5En)/(a%2Bb)_and_(a%5En-b%5En)/(a-b)"
+songwiki2:
+	cat songwiki1.html \
+	| perl -ne 'my @anos = m{\W(A\d{6})\D}g; print join("\n", @anos) . "\n";' \
+	| sort | uniq \
+	>        $@.tmp
+	tail -n4 $@.tmp
+	wc -l    $@.tmp
+songwiki3: # load them in seq
+	cd $(COMMON) ; make seq LIST=$(HERE)/songwiki2.tmp 
+songwiki4: # join joeis classes, number of terms and names
+	$(DBAT) "SELECT s.aseqno, j.superclass, b.termno, n.name \
+	    FROM seq s, joeis j, bfdata b, asname n \
+	    WHERE s.aseqno = j.aseqno \
+	      AND j.aseqno = b.aseqno \
+	      AND b.aseqno = n.aseqno \
+	    ORDER BY 1"
+	>        $@.tmp
+	tail -n4 $@.tmp
 	wc -l    $@.tmp
 #========
 an1: 
@@ -870,6 +895,9 @@ form_pari: # A107995 (PARI) a(n) = sum(k=0, n, (2*n+2)^k*binomial(n+1+k, 2*k+1))
 	>        $@.txt
 	tail -n4 $@.txt $@.rest.tmp
 	wc -l    $@*.t*
+#----
+fullfini:
+	grep -P "^A\d{6}\tnyi \w" $(COMMON)/joeis_names.txt | grep -P "(\t|\,)full" | cut -f1,2,3,4
 #----
 gcd: # gcd(A1(n), A2(n)), lcm, min, max
 	perl gcd.rob.pl > $@.gen 2> $@.rest.gen

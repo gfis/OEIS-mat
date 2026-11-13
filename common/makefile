@@ -501,8 +501,11 @@ joeis_reload: joeis_load joeis_ofter joeis_oftea joeis_stamp joeis_ccan joeis_up
 # joeis_rest: joeis_names jcat25 joeis_analog joeis_progress joeis_50pc
 joeis_rest: joeis_names joeis_progress
 joeis_load: # populate a table with A-numbers and superclass names of implemented sequences
+	# 2026-11-13: cut off column "implements" with perl
 	$(DBAT) -f joeis.create.sql
-	grep -E "^A" ../data/joeis_list.txt | sort | uniq -w7 \
+	grep -E "^A" ../data/joeis_list.txt \
+	| perl -pe 's/\Z/\t/; s/ /\t/;' \
+	| sort | uniq -w7 \
 	| $(DBAT) -m csv -r joeis
 	$(DBAT) -4 joeis
 	$(DBAT) -n joeis
@@ -517,11 +520,12 @@ joeis_dead: # not used
 joeis_names: # all A-numbers with their jOEIS superclass or null
 	perl ue_script.pl -close
 	cmd /c attrib -R $@.txt
-	$(DBAT) -x "SELECT n.aseqno, COALESCE(j.superclass, 'nyi ' || a.program), n.name, a.keyword, b.bfimin || '..' || b.bfimax, COALESCE(j.callcode, 'nyi'), a.author \
-	FROM  asinfo a, asname n, bfinfo b LEFT JOIN joeis j ON b.aseqno = j.aseqno \
-	WHERE a.aseqno = n.aseqno \
-	  and a.aseqno = b.aseqno \
-	ORDER BY 1" \
+	$(DBAT) -x "SELECT n.aseqno, COALESCE(j.superclass || j.implements, 'nyi ' || a.program), n.name \
+	    , a.keyword, b.bfimin || '..' || b.bfimax, COALESCE(j.callcode, 'nyi'), a.author \
+	  FROM  asinfo a, asname n, bfinfo b LEFT JOIN joeis j ON b.aseqno = j.aseqno \
+	  WHERE a.aseqno = n.aseqno \
+	    and a.aseqno = b.aseqno \
+	  ORDER BY 1" \
 	| endirect \
 	| perl -pe "s{\'\'}{\'}g" > $@.1.txt
 	cp -v $@.1.txt $@.txt
@@ -529,12 +533,13 @@ joeis_names: # all A-numbers with their jOEIS superclass or null
 	wc -l    $@.txt
 	perl ue_script.pl -open
 joeis_tabl: # 'tabl' A-numbers with their jOEIS superclass or null,
-	$(DBAT) -x "SELECT n.aseqno, COALESCE(j.superclass, 'nyi ' || a.program), n.name, a.keyword, b.bfimin || '..' || b.bfimax, COALESCE(j.callcode, 'nyi'), a.author \
-	FROM  asinfo a, asname n, bfinfo b LEFT JOIN joeis j ON b.aseqno = j.aseqno \
-	WHERE a.aseqno = n.aseqno \
-	  and a.aseqno = b.aseqno \
-	  and a.keyword LIKE '%tabl%' \
-	ORDER BY 1" \
+	$(DBAT) -x "SELECT n.aseqno, COALESCE(j.superclass || j.implements, 'nyi ' || a.program), n.name \
+	    , a.keyword, b.bfimin || '..' || b.bfimax, COALESCE(j.callcode, 'nyi'), a.author \
+	  FROM  asinfo a, asname n, bfinfo b LEFT JOIN joeis j ON b.aseqno = j.aseqno \
+	  WHERE a.aseqno = n.aseqno \
+	    and a.aseqno = b.aseqno \
+	    and a.keyword LIKE '%tabl%' \
+	  ORDER BY 1" \
 	| perl -pe "s{\'\'}{\'}g" > $@.txt
 	head -n4 $@.txt
 	wc -l    $@.txt
@@ -1270,6 +1275,10 @@ barnesg:
 	grep -Pi "Barnes[ \-\_]?G" jcat25.txt | grep -P "^%[NFC]" | grep -vP "Decimal expansion |Equals |Glaisher" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
+basefract:
+	grep -P " expansion of \-?\d+\/\d+\." jcat25.txt | endirect\
+	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
 bernfrac:
 	grep -Pi "bernfrac" jcat25.txt | grep -P "^%o" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
@@ -1322,7 +1331,7 @@ convol:
 	grep -Pi "convol" jcat25.txt | grep -Pi "convol" | grep -P "^%[NFCY]" | grep -v € | grep -vi triangle | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-convprod:
+convpr:
 	grep -P "[A-Z]\d{6}\(\w\) *\* *[A-Z]\d{6}\(n *\- *\w\)" jcat25.txt | grep "^%[NFC]" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1333,10 +1342,6 @@ count2:
 	
 count10:
 	grep -Pi "less than 10\^n" jcat25.txt | grep -P "^%[NFCY]" | grep -v € | endirect \
-	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
-	make hmize TARGET=$@
-dexfract:
-	grep -P "(ecimal|inary|ernary) expansion of \-?\d+\/\d+\." jcat25.txt | endirect\
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 deincreasing:
@@ -1418,6 +1423,10 @@ fsiter2:
 	grep -Pi "p_[i-k]\^e_" jcat25.txt \
 	| grep -P "^%[NF]" | endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
+fullfini:
+	grep -P "^A\d{6}\tnyi" $(COMMON)/joeis_names.txt | grep -P "(\t|\,)full" | cut -f1,2,3,4 \
+	| endirect | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@	
 gf_cf_sai:
 	grep -Pi "G\.f\." jcat25.txt | grep -iP "continued fraction" | grep -P "^\#" | cut -b4- | sed -e "s/ /\t/" | tee $@.tmp 
 	make seq  LIST=$@.tmp
