@@ -21,7 +21,7 @@ while (scalar(@ARGV) > 0 && ($ARGV[0] =~ m{\A[\-\+]})) {
     } elsif ($opt   =~ m{\-d}  ) {
         $debug      = shift(@ARGV);
     } elsif ($opt   =~ m{\-1}  ) {
-        $remove1    = shift(@ARGV);
+        $remove1    = 1;
     } else {
         die "invalid option \"$opt\"\n";
     }
@@ -53,7 +53,8 @@ while (<>) { # from $(DBAT) -x "SELECT ... FROM seq4"
                     shift(@list); # remove first from list
                 }
                 $matrix = "[" . join(",", @list) . "]";
-                $rest[3] = "linea";
+                $callcode = "linearec";
+                $rest[3] = "holon";
             } else {
                 $nok = "not single";
             }
