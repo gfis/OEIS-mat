@@ -520,7 +520,7 @@ joeis_dead: # not used
 joeis_names: # all A-numbers with their jOEIS superclass or null
 	perl ue_script.pl -close
 	cmd /c attrib -R $@.txt
-	$(DBAT) -x "SELECT n.aseqno, COALESCE(j.superclass || j.implements, 'nyi ' || a.program), n.name \
+	$(DBAT) -x "SELECT n.aseqno, COALESCE(j.superclass || ' ' || j.implements, 'nyi ' || a.program), n.name \
 	    , a.keyword, b.bfimin || '..' || b.bfimax, COALESCE(j.callcode, 'nyi'), a.author \
 	  FROM  asinfo a, asname n, bfinfo b LEFT JOIN joeis j ON b.aseqno = j.aseqno \
 	  WHERE a.aseqno = n.aseqno \
@@ -1321,6 +1321,14 @@ cofrsxxx:
 	make hmize TARGET=$@
 columns:
 	grep -P "Columns|Rows|Main diagonal [^o]" jcat25.txt | grep -P "^#[CY]" | grep € | endirect \
+	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
+complement:
+	grep -Pi "Complement of " jcat25.txt | grep -P "^%[NFCY]" | endirect \
+	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
+complement10:
+	grep -Pi "10.s complement of " jcat25.txt | grep -P "^%[NFCY]" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 composit: # 

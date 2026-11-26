@@ -1,3 +1,71 @@
-#!/bin/sh
-
-perl changedir.pl $1
+function c () {
+export DIR=$1
+if false 
+then
+  echo nothing 
+elif [ "$DIR" = "aaaa" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/aaaa
+elif [ "$DIR" = "aman" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/joeis-lite/internal/fischer/aman
+elif [ "$DIR" = "common" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/OEIS-mat/common
+elif [ "$DIR" = "contrib" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/OEIS-mat/contrib
+elif [ "$DIR" = "data" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/OEIS-mat/data
+elif [ "$DIR" = "dbat" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/dbat
+elif [ "$DIR" = "fasces" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/fasces
+elif [ "$DIR" = "joeis" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/joeis
+elif [ "$DIR" = "lite" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/joeis-lite/internal/fischer
+elif [ "$DIR" = "parms" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/joeis-lite/internal/fischer/parms
+elif [ "$DIR" = "ramath" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/ramath/src/main/java/org/teherba/ramath
+elif [ "$DIR" = "reflect" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/joeis-lite/internal/fischer/reflect
+elif [ "$DIR" = "robot" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/OEIS-mat/robot
+elif [ "$DIR" = "scripts" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/OEIS-mat/scripts
+elif [ "$DIR" = "xtrans" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/xtrans/src/main/java/org/teherba/xtrans
+else 
+  echo -e "unknown directory "$DIR""
+fi
+export PS1="\[\e]0;$TITLE\a\]${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$"
+ 
+}

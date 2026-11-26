@@ -1,6 +1,7 @@
 #!perl
 
 # @(#) $Id$ 
+# 2026-11-26: gen_changedir.pl; *BK=74
 # 2026-11-05: sort(keys(, exclude "c"
 # 2026-11-02: all arguments with "%*" for Windows cmd, "$@" for Unix bash
 # 2024-06-28, Georg Fischer
@@ -15,8 +16,10 @@ use warnings;
 my $system  = ($ENV{'OS'} =~ m{\AWin}) ? "win" : "unix:";
 
 foreach my $fname (glob("*")) { 
-    next if $fname =~ m{\A(c)\Z}; # exclude special Windows scripts, eg. "c"
-    if ($fname !~ m{\.}) { # only for files without extension
+    if ($fname =~ m{\A(c)\Z}) { # special scripts "c"
+        print `perl gen_changedir.pl -win > c.cmd`;
+        print `perl gen_changedir.pl -unx > c`;
+    } elsif ($fname !~ m{\.}) { # only for files without extension
         my %parms = ();
         open(SRC, "<", $fname) || die "cannot read $fname\n";
         while (<SRC>) {

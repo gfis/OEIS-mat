@@ -1,6 +1,8 @@
 A061642
 A085609
 A086240	decexp	0	() -> X085991.subtract(X086032)
+A093540	error @418
+A103430	decexpr	0	() -> CR.SQRT2.multiply(CR.ONE.divide(CR.TWO.log().sqrt()).subtract(CR.PI.sqrt().multiply(CR.TWO.log().divide(REALS.erfc((CR.TWO).sqrt())))
 A153386
 A191689
 A194159	decexp	0	() -> CR.ONE.add(CR.FIVE.sqrt()).divide(CR.TWO)
@@ -19,6 +21,7 @@ A265296	decexp	0	() -> CR.TWO.subtract(CR.THREE.sqrt())
 A290565	decexp	0	() -> CR.FIVE.sqrt().divide(CR.PHI.log())
 A290565	decexp	0	() -> CR.ONE.add(CR.FIVE.sqrt()).divide(CR.TWO)
 A296301	decexp	0	() -> CR.ONE
+A323482
 A328723	decexp	0	() -> Zeta.zetaHurwitz(3, new Q(1, 5)).-(Zeta.zetaHurwitz(3, new Q(2, 5))).-(Zeta.zetaHurwitz(3, new Q(3, 5))).+(Zeta.zetaHurwitz(3, new Q(4, 5)))./(25)
 A332630	decexpr	0	() -> REALS.atanh(CR.ONE.add(CR.TWO.log().pow(2)).sqrt()).subtract(REALS.atanh(CR.ONE.add(CR.FOUR.multiply(CR.TWO.log().pow(2))).sqrt())).subtract(CR.ONE.add(CR.TWO.log().pow(2)).sqrt()).add(CR.ONE.add(CR.FOUR.multiply(CR.TWO.log().pow(2))).sqrt()).divide(CR.TWO.log())
 A333198	decexp	0	() -> CR.ONE.subtract(X357471)
@@ -34,7 +37,7 @@ A339606	0	FATAL	Exception...	,
 A347430
 A363687	0	FATAL	Exception...	,
 A371941
-A373537 
+A373537
 A374260
 A375066
 A386890	decexp	0	() -> CR.ONE.divide(CR.valueOf(7776)).multiply(Zeta.zetaHurwitz(4,CR.ONE.divide(CR.SIX)))
@@ -43,9 +46,8 @@ A388260
 A390263	decexp	0	() -> CR.ONE.divide(CR.valueOf(31457280)).multiply(Zeta.zetaHurwitz(6,CR.ONE.divide(CR.EIGHT)).add(Zeta.zetaHurwitz(6,CR.THREE.divide(CR.EIGHT))).subtract(Zeta.zetaHurwitz(6,CR.FIVE.divide(CR.EIGHT))).subtract(Zeta.zetaHurwitz(6,CR.SEVEN.divide(CR.EIGHT))))
 A390282	possible acos(decsolv)
 A390426	possible acos(decsolv)
-A393120 
+A393120
 A393143
 A396695	decexp	0	() -> CR.ONE
-A093540	error @418
+A401335	decexp	0		2026-10-29 
 A401349	decexp	0	() -> CR.ZERO.subtract(CR.ONE).sqrt()
-A401335	decexp	0		2026-10-29

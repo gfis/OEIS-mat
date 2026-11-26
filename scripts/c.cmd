@@ -1,46 +1,62 @@
 echo OFF
 set DIR=%1
+if "%DIR%" == "aaaa"  (
+  title %DIR%
+  cd %GITS%/aaaa
+)
+if "%DIR%" == "aman"  (
+  title %DIR%
+  cd %GITS%/joeis-lite/internal/fischer/aman
+)
 if "%DIR%" == "common"  (
   title %DIR%
-  cd %GITS%/OEIS-mat/%DIR%
+  cd %GITS%/OEIS-mat/common
 )
 if "%DIR%" == "contrib"  (
   title %DIR%
-  cd %GITS%/OEIS-mat/%DIR%
+  cd %GITS%/OEIS-mat/contrib
 )
 if "%DIR%" == "data"  (
   title %DIR%
-  cd %GITS%/OEIS-mat/%DIR%
+  cd %GITS%/OEIS-mat/data
 )
-if "%DIR%" == "joeis" (
+if "%DIR%" == "dbat"  (
+  title %DIR%
+  cd %GITS%/dbat
+)
+if "%DIR%" == "fasces"  (
+  title %DIR%
+  cd %GITS%/fasces
+)
+if "%DIR%" == "joeis"  (
   title %DIR%
   cd %GITS%/joeis
 )
-if "%DIR%" == "lite" (
+if "%DIR%" == "lite"  (
   title %DIR%
   cd %GITS%/joeis-lite/internal/fischer
 )
-if "%DIR%" == "parms" (
+if "%DIR%" == "parms"  (
   title %DIR%
   cd %GITS%/joeis-lite/internal/fischer/parms
 )
-if "%DIR%" == "reflect" (
+if "%DIR%" == "ramath"  (
+  title %DIR%
+  cd %GITS%/ramath/src/main/java/org/teherba/ramath
+)
+if "%DIR%" == "reflect"  (
   title %DIR%
   cd %GITS%/joeis-lite/internal/fischer/reflect
 )
-if "%DIR%" == "ramath" (
+if "%DIR%" == "robot"  (
   title %DIR%
-  cd %GITS%/ramath
+  cd %GITS%/OEIS-mat/robot
 )
-if "%DIR%" == "robot" (
+if "%DIR%" == "scripts"  (
   title %DIR%
-  cd %GITS%/OEIS-mat/%DIR%
+  cd %GITS%/OEIS-mat/scripts
 )
-if "%DIR%" == "scripts" (
+if "%DIR%" == "xtrans"  (
   title %DIR%
-  cd %GITS%/OEIS-mat/%DIR%
-)
-if "%DIR%" == "xtrans" (
-  title %DIR%
-  cd %GITS%/xtrans
+  cd %GITS%/xtrans/src/main/java/org/teherba/xtrans
 )

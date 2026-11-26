@@ -2,6 +2,7 @@
 
 # OEIS-mat/contrib/hp - Hugo Pfoertner
 # @(#) $Id$
+# 2026-11-25: new EMail request
 # 2023-08-09: Georg Fischer; *VF=42
 #---------------------------------
 GITS=../../..
@@ -97,4 +98,31 @@ gcd_check: # try to derive the formula, skip and prepend operations
 	head -n8 $@.tmp
 	wc -l    $@*.tmp
 	grep -E "^A" $@.tmp | wc -l
-#----
+#----     
+tab_info: tabl_info tabl_names tabf_info tabf_names
+tabl_info:
+	$(DBAT) "SELECT aseqno, offset1, termno, keyword, program, author FROM asinfo WHERE keyword LIKE '%tabl%' ORDER BY 1" \
+	>        $@.tmp
+	head -n2 $@.tmp
+	wc -l    $@.tmp
+tabf_info:
+	$(DBAT) "SELECT aseqno, offset1, termno, keyword, program, author FROM asinfo WHERE keyword LIKE '%tabf%' ORDER BY 1" \
+	>        $@.tmp
+	head -n2 $@.tmp
+	wc -l    $@.tmp
+tabl_names:
+	$(DBAT) "SELECT i.aseqno, n.name FROM asinfo i, asname n \
+	  WHERE keyword LIKE '%tabl%' \
+	    AND i.aseqno = n.aseqno \
+	    ORDER BY 1" \
+	>        $@.tmp
+	head -n2 $@.tmp
+	wc -l    $@.tmp
+tabf_names:
+	$(DBAT) "SELECT i.aseqno, n.name FROM asinfo i, asname n \
+	  WHERE keyword LIKE '%tabf%' \
+	    AND i.aseqno = n.aseqno \
+	    ORDER BY 1" \
+	>        $@.tmp
+	head -n2 $@.tmp
+	wc -l    $@.tmp

@@ -42,8 +42,8 @@ my $state = 0;
 my %senos = (); # gather these seqnos
 my @alist = ();
 
-while(<DATA>) {
-#while (<>) {
+# while(<DATA>) {
+while (<>) {
     s/\s+\Z//; # chompr
     my $line = $_;
     #                        1          1
