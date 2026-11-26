@@ -29,6 +29,7 @@ my %known_dirs =
     , "parms"   , "joeis-lite/internal/fischer/parms"
     , "reflect" , "joeis-lite/internal/fischer/reflect"
     , "common"  , "OEIS-mat/common"
+    , "constant", "OEIS-mat/constant"
     , "contrib" , "OEIS-mat/contrib"
     , "data"    , "OEIS-mat/data"
     , "robot"   , "OEIS-mat/robot"

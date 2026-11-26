@@ -15,6 +15,10 @@ elif [ "$DIR" = "common" ]; then
   export TITLE=$DIR
   echo "change to $DIR"
   cd $GITS/OEIS-mat/common
+elif [ "$DIR" = "constant" ]; then
+  export TITLE=$DIR
+  echo "change to $DIR"
+  cd $GITS/OEIS-mat/constant
 elif [ "$DIR" = "contrib" ]; then
   export TITLE=$DIR
   echo "change to $DIR"

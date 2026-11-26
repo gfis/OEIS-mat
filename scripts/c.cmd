@@ -12,6 +12,10 @@ if "%DIR%" == "common"  (
   title %DIR%
   cd %GITS%/OEIS-mat/common
 )
+if "%DIR%" == "constant"  (
+  title %DIR%
+  cd %GITS%/OEIS-mat/constant
+)
 if "%DIR%" == "contrib"  (
   title %DIR%
   cd %GITS%/OEIS-mat/contrib
