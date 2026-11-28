@@ -1,11 +1,11 @@
 #!perl
 
-# Generate a script that changes into some predefined directory, and set a short window title 
+# Generate a script that changes into some predefined directory, and set a short window title
 # @(#) $Id$
 # 2026-11-26, Georg Fischer
 #
 #:# Usage:
-#:#   perl gen_changedir.pl [-win|-bash] 
+#:#   perl gen_changedir.pl [-win|-bash]
 #--------------------------------------------------------
 use strict;
 use integer;
@@ -19,7 +19,7 @@ my $PS1 = <<'GFis';
 GFis
 my $DIR;
 
-my %known_dirs = 
+my %known_dirs =
     ( "aaaa"    , "aaaa"
     , "dbat"    , "dbat"
     , "fasces"  , "fasces"
@@ -32,12 +32,13 @@ my %known_dirs =
     , "constant", "OEIS-mat/constant"
     , "contrib" , "OEIS-mat/contrib"
     , "data"    , "OEIS-mat/data"
+    , "holrec"  , "OEIS-mat/holrec"
     , "robot"   , "OEIS-mat/robot"
     , "scripts" , "OEIS-mat/scripts"
     , "ramath"  , "ramath/src/main/java/org/teherba/ramath"
     , "xtrans"  , "xtrans/src/main/java/org/teherba/xtrans"
     );
-    if ($system eq "win") { 
+    if ($system eq "win") {
     #----------------
         $DIR = "\%DIR\%";
         print <<'GFis'; # prolog
@@ -59,12 +60,12 @@ GFis
     #----------------
     } else { # Unix - bash
         $DIR = "\$DIR";
-        print <<'GFis'; # prolog 
+        print <<'GFis'; # prolog
 function c () {
 export DIR=$1
-if false 
+if false
 then
-  echo nothing 
+  echo nothing
 GFis
         foreach my $short_dir (sort(keys(%known_dirs))) {
             my $path = "\$GITS/$known_dirs{$short_dir}";
@@ -74,16 +75,16 @@ elif [ "$DIR" = "$short_dir" ]; then
   echo "change to $DIR"
   cd $path
 GFis
-        } # foreach 
+        } # foreach
         print <<"GFis"; # epilog
-else 
+else
   echo -e "unknown directory \"\$DIR\""
 fi
-export PS1=$PS1 
+export PS1=$PS1
 }
 GFis
     #----------------
-    } 
+    }
 __DATA__
 
 echo OFF

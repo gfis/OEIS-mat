@@ -1315,6 +1315,10 @@ charfun:
 	$(DBAT) "SELECT aseqno, name FROM asname WHERE aseqno IN (SELECT aseqno from seq) ORDER BY 1;" \
 	| endirect | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
+charf1005x:
+	grep -P "[A-Z]01005\d" jcat25.txt | grep -P "^%[NF]" | grep -v € | endirect \
+	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
 cofrsxxx:
 	grep -P "ontinued fraction expansion of [^s]*sqrt(\d+\)[^\.]" joeis_names.txt \
 	| cut -f1-5,7 | sed -e "s/nyi //" | endirect | grep -vf $(FISCHER)/today.txt | tee $@.tmp
@@ -1378,6 +1382,10 @@ diffeq:
 	make hmize TARGET=$@
 digits:
 	grep -P "\bd_\w\b" jcat25.txt | grep -P "^%[NF]" \
+	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
+distinct:
+	grep -Pi "distinct digits|digits distinct" jcat25.txt | grep -P "^%[NFC]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 egf:

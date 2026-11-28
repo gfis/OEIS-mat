@@ -51,3 +51,4 @@ A393143
 A396695	decexp	0	() -> CR.ONE
 A401335	decexp	0		2026-10-29 
 A401349	decexp	0	() -> CR.ZERO.subtract(CR.ONE).sqrt()
+A401527	decexp

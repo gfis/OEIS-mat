@@ -5,9 +5,11 @@
 # 2026-11-26, Georg Fischer: copied from joeis-lite/internal/fischer/post_infix.pl; *BK=74
 #
 #:# Usage:
-#:#   perl postfix.pl [-d debug] [-p patternfile] infile > outfile 
+#:#   perl postfix.pl [-d debug] [-p patternfile] infile > outfile
 #
-# Cf. https://en.wikipedia.org/wiki/Shunting_yard_algorithm#The_algorithm_in_detail
+# Cf. https://en.wikipedia.org/wiki/Shunting_yard_algorithm#The_algorithm_in_detail 
+# test with 
+#   perl postfix.pl A*sin(agm(x,y))+2
 #--------------------------------------------------------
 use strict;
 use integer;
@@ -45,12 +47,28 @@ my %prios = ("(", 2906
   , ">" ,  3
   );
 
-my $line = shift(@ARGV);
-# while (<>) {
-#     s{\s+\Z}{}; # chompr
-#     $line .= $_;
-# } # while <>
-my @tokens = split(//, $line);
+my $line = "";
+if (scalar(@ARGV) > 0) { # concatenated trailing commandline arguments
+    $line .= join("", @ARGV);
+} else { # from STDIN
+    while (<>) {
+        s{\s+}{}g; # chompr
+        $line .= $_;
+    } # while <>
+} # from STDIN
+$line =~ s/ //g;
+my @parts = split(/(\w+)/, $line);
+my @tokens;
+foreach my $part (@parts) {
+    if ($part =~ m{\w}) {
+        push(@tokens, $part);
+    } else {
+        push(@tokens, split(//, $part));
+    }
+}
+if ($debug >= 1) {
+    print join(";", @tokens) . "\n";
+}
 my @output = &parse(@tokens);
 print join(",", @output) . "\n";
 #----
@@ -58,13 +76,18 @@ sub parse {
     my @tokens = @_;
     my @result = ();
     my @stack = ();
+    my %functions = (); # map name -> number of arguments (later; now 1)
     my $top = -1;
-    foreach my $token (@tokens) {
+    for (my $it = 0; $it < scalar(@tokens); $it ++) {
+        my $token = $tokens[$it];
         if ($token eq " ") { # ignore spaces
-        } elsif ($token =~ m{[A-S]}) { # append sequence placeholders to the result
-            push(@result, $token);
-        } elsif ($token =~ m{\A\d+\Z}) { # append numbers to the result
-            push(@result, $token);
+        } elsif ($token =~ m{\A\w+\Z}) { # append names and numbers to the result
+            if ($it < scalar(@tokens) - 1 && $tokens[$it + 1] eq "(") { # function name, before "("
+                push(@stack, $token); $top ++;
+                $functions{$token} = 1;
+            } else { # variable name or number
+                push(@result, $token);
+            }
         } elsif ($token eq ",") { # pop until "(" or stack empty
             while (scalar(@stack) > 0 && $stack[$top] ne "(") {
                 my $op1 = pop(@stack); $top --;
@@ -79,9 +102,12 @@ sub parse {
             }
             if ($top >= 0 && $stack[$top] eq "(") {
                 pop(@stack); $top --;
-                # function names go here
+                if ($top >= 0 && defined($functions{$stack[$top]})) { # is a function name
+                    my $op2 = pop(@stack); $top --;
+                    push(@result, $op2);
+                }
             } else {
-                print "missing corresponding \"(\"\n"; 
+                print "missing corresponding \"(\"\n";
                 last;
             }
         } else { # should be an operator
@@ -91,7 +117,7 @@ sub parse {
                 while ($top >= 0 && $stack[$top] ne "(" && $prios{$stack[$top]} > $prio1) {
                     my $op2 = pop(@stack); $top --;
                     push(@result, $op2);
-                } # while 
+                } # while
                 push(@stack, $op1); $top ++;
             } else {
                 print "wrong operator \"$token\"\n";
@@ -101,10 +127,11 @@ sub parse {
         if ($debug >= 1) {
             print "# stack[0..$top]: " . join(" ", @stack) . ", result: " . join(",", @result) . "\n";
         }
-    } # foreach
+    } # for $it
     while ($top >= 0) {
         push(@result, $stack[$top --]);
     }
     return @result;
 } # sub parse
 __DATA__
+
