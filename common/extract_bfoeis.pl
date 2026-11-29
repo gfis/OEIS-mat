@@ -2,6 +2,7 @@
 
 # Extract information about b-files from oeisdata/files subdirectories
 # @(#) $Id$
+# 2026-11-29: fsize -> filesize
 # 2026-02-16, Georg Fischer
 #
 #:# usage:
@@ -31,13 +32,13 @@ while (scalar(@ARGV) > 0 and ($ARGV[0] =~ m{\A\-})) {
     }
 } # while ARGV
 #----
-my ($line, $nok, $aseqno, $sha256, $version, $fsize);
+my ($line, $nok, $aseqno, $sha256, $version, $filesize);
 # while (<DATA>) {
 while (<>) {
     s/\s+\Z//;
     $line = $_;
     $nok  = "";
-    $fsize = -1;
+    $filesize = -1;
     if (0) {
     } elsif ($line =~ m{\A\=\=}) {
         if ($line  =~ m{\/b(\d+)\.txt}) {
@@ -58,8 +59,8 @@ while (<>) {
             $nok = "nosha";
         }
     } elsif ($line =~ m{\Asize (\d+)}) {
-        $fsize = $1;
-        print        join("\t", $aseqno, $fsize, $sha256, $version) . "\n";
+        $filesize = $1;
+        print        join("\t", $aseqno, $filesize, $sha256, $version) . "\n";
     }
 } # while <>
 #----
@@ -72,7 +73,7 @@ sub print_create_sql {
 DROP    TABLE  IF EXISTS $tabname;
 CREATE  TABLE            $tabname
     ( aseqno        VARCHAR(10)   -- A322469
-    , fsize         VARCHAR(16)   -- b-file size in bytes
+    , filesize      VARCHAR(16)   -- b-file size in bytes
     , sha256        VARCHAR(70)
     , version       VARCHAR(8)
     , PRIMARY KEY(aseqno)

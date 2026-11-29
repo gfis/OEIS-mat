@@ -35,6 +35,7 @@ my %known_dirs =
     , "holrec"  , "OEIS-mat/holrec"
     , "robot"   , "OEIS-mat/robot"
     , "scripts" , "OEIS-mat/scripts"
+    , "oeisdata", "oeisdata"
     , "ramath"  , "ramath/src/main/java/org/teherba/ramath"
     , "xtrans"  , "xtrans/src/main/java/org/teherba/xtrans"
     );
