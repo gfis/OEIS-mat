@@ -43,9 +43,9 @@ while (<>) {
     $termno = -1;
     if (0) {
     } elsif ($type =~ m{I}) {
-    	@terms = (); 
+        @terms = (); 
     } elsif ($type =~ m{[STU]}) { 
-    	push(@terms, split(/\, */, $line));
+        push(@terms, split(/\, */, $line));
     } elsif ($type =~ m{N}) { 
         $termno = scalar(@terms);
         print join("\t", $aseqno, $termno, join("\,", @terms)) . "\n";

@@ -2,7 +2,7 @@
 
 # OEIS-mat/common - scripts and data common to all OEIS-mat subprojects
 # @(#) $Id$
-# [^\w\s\.\,\;\:\(\)\[\]\{\}\<\>\!\"\$\%\&\/\+\^\-\*\=\'\#\\\?\|\~\`öńáőωŁéü°øå≀è\@…\´ä\’∈î] 
+# [^\w\s\.\,\;\:\(\)\[\]\{\}\<\>\!\"\$\%\&\/\+\^\-\*\=\'\#\\\?\|\~\`öńáőωŁéü°øå≀è\@…\´ä\’∈î]
 # 2026-08-09: *VF=45
 # 2022-07-05: asinfo_{loda|pari}
 # 2022-06-21: old poeis -> noeis, new poeis for OEIS-prog
@@ -186,8 +186,7 @@ aloads: asdata_load asinfo_load asname_load asxref_load \
 	# asprog_load asinfo_loda asinfo_pari
 bloads: bfdata_load bfinfo_load bfdir_load
 #--------
-
-asdata: # parameter: DIR
+asdata:
 	perl extract_asdata.pl jcat25.txt \
 	>        $@.txt
 	head -n4 $@.txt
@@ -324,7 +323,7 @@ bfmiss: # get missing b-files (which contain "version" from git-lfs)
 	tail -n4 $@.tmp
 	wc -l    $@.tmp
 	cp -v    $@.tmp ../contrib/refresh.list.man
-	ro 
+	ro
 bfsave: # pack all b-files in 40 archives
 	tar -czf bf00.tgz bfile/b00????.txt
 	tar -czf bf01.tgz bfile/b01????.txt
@@ -371,7 +370,7 @@ bfsave: # pack all b-files in 40 archives
 	tar -czf bf39.tgz bfile/b39????.txt
 REF=bf39
 bfontop:
-	find bfile -type f -cnewer $(REF).tgz | tee $@.tmp  
+	find bfile -type f -cnewer $(REF).tgz | tee $@.tmp
 	tar -czvf $@.`date +%Y-%m-%d`.tgz --files-from=$@.tmp
 #----
 bfimer: # merge extract only
@@ -404,6 +403,8 @@ bfimer_load:
 	$(DBAT) "DELETE FROM bfinfo WHERE aseqno IN (SELECT aseqno FROM seq)"
 	$(DBAT) -m csv -s "\t" -r bfinfo < bfimer.txt
 	$(DBAT) -n bfinfo
+bfinfo_dupl_check: # check whether there are duplicate aseqnos in bfinfo.txt
+	cut -f1 bfinfo.txt | sort | uniq -c | grep -v " 1 " | tee $@.tmp
 #----
 bfdir_load: # Load <em>bfilelist</em> into table <em>bfdir</em>
 	perl bfdir.pl -c > bfdir.create.sql
@@ -440,19 +441,27 @@ bfoeis2:
 	| sort   > bfoeis.txt
 	cut -f4    bfoeis.txt | sort | uniq -c
 	tail -n2   bfoeis.txt
-	wc -l      bfoeis.txt 
+	wc -l      bfoeis.txt
 bfoeis_load:
 	perl extract_bfoeis.pl -c > bfoeis.create.sql
 	$(DBAT) -f bfoeis.create.sql
 	$(DBAT) -m csv -s "\t" -r bfoeis < bfoeis.txt
-	$(DBAT) -n bfoeis 
-bfoeis_check: 
-	$(DBAT) "SELECT o.aseqno, o.fsize, b.bfimin, b.bfimax, i.keyword FROM bfoeis o, asinfo i, bfinfo b \
+	$(DBAT) -n bfoeis
+bfoeis_check:
+	$(DBAT) "SELECT o.aseqno, o.filesize, b.bfimin, b.bfimax, i.keyword FROM bfoeis o, asinfo i, bfinfo b \
 	  WHERE o.aseqno NOT IN (SELECT aseqno FROM bflink) \
 	    AND o.aseqno = i.aseqno and i.aseqno = b.aseqno \
 	  ORDER BY 1" \
 	| tr -d "\r" | tee $@.tmp
-	wc -l      $@.tmp 
+	wc -l      $@.tmp
+	make hmize TARGET=$@
+bfoeis_size_check:
+	$(DBAT) "SELECT o.aseqno, o.filesize, b.bfimin, b.bfimax, i.keyword FROM bfoeis o, asinfo i, bfinfo b \
+	  WHERE o.aseqno NOT IN (SELECT aseqno FROM bflink) \
+	    AND o.aseqno = i.aseqno and i.aseqno = b.aseqno \
+	  ORDER BY 1" \
+	| tr -d "\r" | tee $@.tmp
+	wc -l      $@.tmp
 	make hmize TARGET=$@
 #--------
 bfdata_uniq_old:
@@ -1296,7 +1305,7 @@ bn:
 	grep -P "\b[bcr]\(n\) *\=" jcat25.txt | grep -P "\b[bcr]\(n *\- *1\)" | grep -P "^%[NF]" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-carmichael_lambda: 
+carmichael_lambda:
 	grep -P "[A-Z]002322" jcat25.txt | grep -v € | grep -P "^%[NFo]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1335,7 +1344,7 @@ complement10:
 	grep -Pi "10.s complement of " jcat25.txt | grep -P "^%[NFCY]" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-composit: # 
+composit: #
 	grep -Pi "composition" joeis_names.txt | grep -P "\tnyi" \
 	| cut -f1-5,7 | sed -e "s/nyi //" | endirect | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1351,7 +1360,7 @@ count2:
 	grep -Pi "less than (\d)\^n" jcat25.txt | grep -P "^%[NFCY]" | grep -v € | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-	
+
 count10:
 	grep -Pi "less than 10\^n" jcat25.txt | grep -P "^%[NFCY]" | grep -v € | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
@@ -1368,11 +1377,11 @@ dfinit:
 	grep -P "(D\-finite )([Rr]ecurrence)?" jcat25.txt | grep -P "^%[NFC]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-diff1s: 
+diff1s:
 	grep -P "First differences of " jcat25.txt | grep -v € | grep -P "^%[NFCY]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-diff2: 
+diff2:
 	grep -P "(Second|Third|Fourth) differences of " jcat25.txt | grep -v € | grep -P "^%[NFCY]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1442,9 +1451,9 @@ fsiter2:
 fullfini:
 	grep -P "^A\d{6}\tnyi" $(COMMON)/joeis_names.txt | grep -P "(\t|\,)full" | cut -f1,2,3,4 \
 	| endirect | grep -vf $(FISCHER)/today.txt | tee $@.tmp
-	make hmize TARGET=$@	
+	make hmize TARGET=$@
 gf_cf_sai:
-	grep -Pi "G\.f\." jcat25.txt | grep -iP "continued fraction" | grep -P "^\#" | cut -b4- | sed -e "s/ /\t/" | tee $@.tmp 
+	grep -Pi "G\.f\." jcat25.txt | grep -iP "continued fraction" | grep -P "^\#" | cut -b4- | sed -e "s/ /\t/" | tee $@.tmp
 	make seq  LIST=$@.tmp
 	make seq2 LIST=joeis_ccan.a1.tmp
 	$(DBAT) "SELECT s.aseqno, j.superclass FROM seq s, joeis j, seq2 s2 \
@@ -1458,9 +1467,9 @@ gf_cf_sai:
 	make hmize TARGET=gf_cf2
 gf_cf:
 	grep -Pi "G\.f\." jcat25.txt | grep -iP "continued fraction" | grep -P "^\%" | cut -b4- | sed -e "s/ /\t/" \
-	| grep -vf $(FISCHER)/today.txt | endirect | tee $@.tmp 
+	| grep -vf $(FISCHER)/today.txt | endirect | tee $@.tmp
 	make hmize TARGET=$@
-gray_code: # 
+gray_code: #
 	grep -P " [A-Z]\w+ code " jcat25.txt | grep -P "^%[N]" | cut -b1-120 | endirect | grep Gray \
 	| grep -P "^%[NF]" | endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1468,7 +1477,7 @@ half:
 	grep -P "Half of " jcat25.txt | grep -P "^%[NFC]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-hofstadt: 
+hofstadt:
 	grep -P "\Wa\([\( n\-\+\*0-9]{0,8}a\(|Hofsta" jcat25.txt \
 	| grep -P "^%[NF]" | endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1480,7 +1489,7 @@ ispow:
 	| grep -P "^%[NF]" | endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 hologf1:
-kronecker: 
+kronecker:
 	grep -Pi "(Kronecker|Jacobi|Legendre)[_\- ]?(Symbol)?\(" jcat25.txt \
 	| grep -P "^%[NF]" | endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1552,7 +1561,7 @@ niven: #
 	grep -iP "Niven|Harshad|[AJ]005349" jcat25.txt | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-numden: # 
+numden: #
 	grep -P "Numerators|Denominators" jcat25.txt | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1573,7 +1582,7 @@ palin:
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | sort -k2 | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 parian:
-	grep -P "^%o A\d+ +\(PARI\) +a\(n\) +\=" jcat25.txt | endirect | cut -b 4- 
+	grep -P "^%o A\d+ +\(PARI\) +a\(n\) +\=" jcat25.txt | endirect | cut -b 4-
 	| sed -e "s/  */\t/" -e "s/(PARI) *a(n) *= */a(n) = /" | sort -k2 > $@.tmp
 	make hmize TARGET=$@
 partn: #
@@ -1584,7 +1593,7 @@ perman:
 	grep -iP "permanent " joeis_names.txt | grep -P "\tnyi" \
 	| endirect | cut -f1,3,5,7 | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-ppowp: # p^p 
+ppowp: # p^p
 	grep -P "p\^p|[A-Z](100716|048103)" jcat25.txt | grep -P "^%[NFY]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1598,16 +1607,16 @@ prisig: # A179698	nyi to	Numbers of the form p^4*q^3*r where p, q, and r are dis
 	grep -P "p\^\d+\*q(\^\d+)?|prime signature \{|prime factorization" jcat25.txt | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-prodk1: # Product_{k>=1} 
+prodk1: # Product_{k>=1}
 	grep -P "Prod(uct)?_{ *[i-n] *\> *\= *1\}" jcat25.txt | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-prodk1p: # Product_{k>=1} ...(1 + 
+prodk1p: # Product_{k>=1} ...(1 +
 	grep -P "Prod(uct)?_{ *[i-n] *\> *\= *1\}" jcat25.txt | grep -P "^%[NF]" \
 	| grep -P "\(1 *\+" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" \ | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-prodlog: 
+prodlog:
 	grep -P "ProductLog" jcat25.txt | grep -P "^%t" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1631,7 +1640,7 @@ quadres:
 	grep -Pi "quadratic (non\-?)?residue" jcat25.txt | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-ratio: 
+ratio:
 	grep -P "A\d{6}\([^\/]+\/ *A\d{6}\(" jcat25.txt | grep -P "^%[NF]" | grep -v "Decimal" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1643,11 +1652,11 @@ rators:
 	grep -P "ators? of " jcat25.txt | grep -P "^%[NF]" | endirect | grep -viP "€" \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-refactorable: # 
+refactorable: #
 	grep -Pi "Refactorable number|tau number|[A-Z](033950|336040|046642)" jcat25.txt | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-rectoproc: 
+rectoproc:
 	grep -Pi "rectoproc|RecurrenceTable" jcat25.txt | grep -P "^%[pt]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1655,16 +1664,16 @@ remember: # Maple programs with "option remember"
 	grep -iP "option remember" asprog.txt | sort -k5 | cut -f1,5 \
 	| endirect | grep -P "^A" | grep -P "seq\(seq"    | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-revorder: 
+revorder:
 	grep -Pi "in reverse order\." jcat25.txt  | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-rhguess: 
+rhguess:
 	perl -e 'print "aseqno\torder\tsignature\n";' > $@.tmp
-	grep -v "#" ../contrib/rh/gp_guess.tmp    | sed -e "s/ /\t/" 
+	grep -v "#" ../contrib/rh/gp_guess.tmp    | sed -e "s/ /\t/"
 	| endirect                                | tee -a $@.tmp
 	make hmize TARGET=$@
-rotate: 
+rotate:
 	grep -Pi "rotate|rol\(|ror\(" jcat25.txt  | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1676,7 +1685,7 @@ section: # Bi-, Tri- ... sections
 	grep -Pi "section of \w\d{6}" jcat25.txt  | grep -P "^%[NFCY]" | grep -v "€" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;'         | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-selfinv: 
+selfinv:
 	grep -Pi "Self\-inverse permutation " jcat25.txt | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
