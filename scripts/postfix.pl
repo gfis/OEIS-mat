@@ -233,9 +233,9 @@ sub generate {
         $old_token = $token;
         $token = $tokens[$it];
         if ($token =~ m{\A *\z}) { # ignore empty/spaces - should not happen
-        } elsif ($token =~ m{\A\w+\Z}) { # number, variable or function name
+        } elsif (($token =~ m{\A\w+\Z}) && $token ne "neg") { # number, variable or function name
             my $op = $token;
-        	if ($op eq "neg") {
+            if ($op eq "neg") {
                 my $priop = $prios{$op};
                 my $opnd2 = pop(@oper_stack); my $prio2 = pop(@prio_stack); $top --;
                 my $expr  = "-";
@@ -254,14 +254,22 @@ sub generate {
         } else { # $token is an operator with 2 arguments
             my $op = $token;
             if (defined($prios{$op})) { # known operator
+                my $expr  = "";
                 my $priop = $prios{$op};
                 my $opnd2 = pop(@oper_stack); my $prio2 = pop(@prio_stack); $top --;
-                my $opnd1 = pop(@oper_stack); my $prio1 = pop(@prio_stack); $top --; 
-                my $expr  = "";
-                $expr .= ($prio1 < $priop) ? "($opnd1)" : ((($op =~m{[\^]}  ) && $prio1 == $priop) ? "($opnd1)" : $opnd1);
-              # $expr .= ($op =~ m{\A[\-\+]\Z}) ? " $op " : $op; # spaces around +-
-                $expr .= $op;
-                $expr .= ($prio2 < $priop) ? "($opnd2)" : ((($op =~m{[\-\/]}) && $prio2 == $priop) ? "($opnd2)" : $opnd2);
+                my $opnd1;
+                my $prio1;
+                if ($op eq "neg") {
+                    $opnd1 = 0; $prio1 = $MAX_PRIO;
+                    $expr .= ""; # ($prio1 < $priop) ? "($opnd1)" : ((($op =~m{[\^]}  ) && $prio1 == $priop) ? "($opnd1)" : $opnd1);
+                    $expr .= "-";
+                    $expr .= ($prio2 < $priop) ? "($opnd2)" : ((($op =~m{[\-\/]|neg}) && $prio2 == $priop) ? "($opnd2)" : $opnd2);
+                } else {
+                    $opnd1 = pop(@oper_stack); my $prio1 = pop(@prio_stack); $top --;
+                    $expr .= ($prio1 < $priop) ? "($opnd1)" : ((($op =~m{[\^]}  ) && $prio1 == $priop) ? "($opnd1)" : $opnd1);
+                    $expr .= $op;
+                    $expr .= ($prio2 < $priop) ? "($opnd2)" : ((($op =~m{[\-\/]|neg}) && $prio2 == $priop) ? "($opnd2)" : $opnd2);
+                }
                 if ($debug >= 2) {
                     print "# $aseqno opnd1=$opnd1.$prio1 opnd2=$opnd2.$prio2\n";
                 }
@@ -304,3 +312,4 @@ A320329	egf	0	1/sqrt(1 - 4*x) + exp(x)*(1 + x) + 1/(2*x - 1)	1,1,4,x,*,-,sqrt,/,
 A323296	egf	0	exp(-x^2/2 - x^3/3 + 5*x^4/24 + x^2*exp(x)/2)	x,2,^,2,/,x,3,^,3,/,-,5,x,4,^,*,24,/,+,x,2,^,x,exp,*,2,/,+,neg,exp
 A309878	egf	0	-exp(x)*(-x + 2*sin(x))+x	x,exp,x,2,x,sin,*,+,neg,*,neg
 A308520	egf	0	exp(-x)*(1 + x + x^2/2)*(sec(x) + tan(x))	x,neg,exp,1,x,+,x,2,^,2,/,+,*,x,sec,x,tan,+,*
+A334562	egf	0	exp(-(x+x^2+x^3))
