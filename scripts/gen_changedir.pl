@@ -20,7 +20,7 @@ GFis
 my $DIR;
 
 my %known_dirs =
-    ( "aaaa"    , "aaaa"
+    ( "aman"    , "aman"
     , "dbat"    , "dbat"
     , "fasces"  , "fasces"
     , "joeis"   , "joeis"

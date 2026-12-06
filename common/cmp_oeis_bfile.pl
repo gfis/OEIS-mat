@@ -78,7 +78,7 @@ while (<>) {
                 $sha_bf =~ s{ \S+}{};
                 $sha_bf =~ s{\s}{}g;
                 if ($sha_bf ne $sha256) {
-                    &synthesize("b-file sha256sum differs from oeisdata shasum\n#    $sha_bf\n#    $sha256");
+                    &synthesize("b-file sha256sum differs from oeisdata sha256sum\n#    $sha_bf\n#    $sha256");
                 }
             }
             # was readable
@@ -89,7 +89,7 @@ while (<>) {
       # ignore lines without aseqno
     }
 } # while <> 
-print STDERR "# bfcomp: " . ($nok == 0 ? "no problems" : "$nok problems") . "\n";
+print STDERR "# cmp_oeis_bfile: " . ($nok == 0 ? "no problems" : "$nok problems") . "\n";
 #--------
 sub synthesize {
     my ($message) = @_;

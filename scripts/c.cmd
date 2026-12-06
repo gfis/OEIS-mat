@@ -1,9 +1,5 @@
 echo OFF
 set DIR=%1
-if "%DIR%" == "aaaa"  (
-  title %DIR%
-  cd %GITS%/aaaa
-)
 if "%DIR%" == "aman"  (
   title %DIR%
   cd %GITS%/joeis-lite/internal/fischer/aman
@@ -32,6 +28,10 @@ if "%DIR%" == "fasces"  (
   title %DIR%
   cd %GITS%/fasces
 )
+if "%DIR%" == "holrec"  (
+  title %DIR%
+  cd %GITS%/OEIS-mat/holrec
+)
 if "%DIR%" == "joeis"  (
   title %DIR%
   cd %GITS%/joeis
@@ -39,6 +39,10 @@ if "%DIR%" == "joeis"  (
 if "%DIR%" == "lite"  (
   title %DIR%
   cd %GITS%/joeis-lite/internal/fischer
+)
+if "%DIR%" == "oeisdata"  (
+  title %DIR%
+  cd %GITS%/oeisdata
 )
 if "%DIR%" == "parms"  (
   title %DIR%

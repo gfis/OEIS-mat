@@ -184,7 +184,7 @@ herscp:
 	scp gfis@$(REMOTE):/home/gfis/work/gits/OEIS-mat/common/??????.txt .
 aloads: asdata_load asinfo_load asname_load asxref_load \
 	# asprog_load asinfo_loda asinfo_pari
-bloads: bfdata_load bfinfo_load bfdir_load
+bloads: bfdata_load bfinfo_load bfdir_load bfinfo_load
 #--------
 asdata:
 	perl extract_asdata.pl jcat25.txt \
@@ -1250,6 +1250,10 @@ hmize: # TARGET= htmlize the result of a grep
 	cmd /c start $(TARGET).html
 	e            $(TARGET).tmp
 #----
+a2n: # a(2*n) = 
+	grep -Pi "a\(\d+\*?n\) *\=" jcat25.txt | grep -P "^%[NF]" | grep -v € | endirect \
+	| cut -b 4- | perl -pe 's/ /\t/; s/\.\Z//; ' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
 addr: # completely additive
 	grep -Pi "additive with" jcat25.txt | grep -P "^%[NFCY]" | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/; s/\.\Z//; ' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
@@ -1315,7 +1319,7 @@ catgf1: # catgf1 generated in ../linrec
 	| grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 centrin:
-	grep -Pi "002426|central trinomial" ../common/jcat25.txt | grep -P "^%[NF]" \
+	grep -Pi "002426|central trinomial" jcat25.txt | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 charfun:
@@ -1327,6 +1331,10 @@ charfun:
 charf1005x:
 	grep -P "[A-Z]01005\d" jcat25.txt | grep -P "^%[NF]" | grep -v € | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
+coeff:
+	grep -Pi "Coefficients of " jcat25.txt | grep -P "^%[NFC]" \
+	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 cofrsxxx:
 	grep -P "ontinued fraction expansion of [^s]*sqrt(\d+\)[^\.]" joeis_names.txt \
@@ -1365,7 +1373,7 @@ count10:
 	grep -Pi "less than 10\^n" jcat25.txt | grep -P "^%[NFCY]" | grep -v € | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-deincreasing:
+deincreasing:  # digits
 	grep -P "decreasing|increasing" jcat25.txt | grep -Pi "digits" | grep -P "^%[NF]" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
@@ -1398,7 +1406,7 @@ distinct:
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 egf:
-	grep -P "([Ee]\.g\.f\.)" jcat25.txt | grep -P "^%[NF]" | endirect | grep -viP "€|Prod|sum|row|column" \
+	grep -P "([Ee]\.g\.f\.)" jcat25.txt | grep -P "^%[NF]" | endirect | grep -viP "€|row|column" \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
 eisenstein: # Eisenstein functions E_n
@@ -1488,7 +1496,6 @@ ispow:
 	grep -P "is a power of \w+" jcat25.txt | grep -P "^%[NF]" \
 	| grep -P "^%[NF]" | endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-hologf1:
 kronecker:
 	grep -Pi "(Kronecker|Jacobi|Legendre)[_\- ]?(Symbol)?\(" jcat25.txt \
 	| grep -P "^%[NF]" | endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
@@ -1710,7 +1717,7 @@ sum: # [*/] Sum_{...
 	| grep -v -Pi "Equals|Radius|Decimal|\~|€|\WPi\W|[\+\-]oo|Triangle|satisfies" \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
-theta: # theta ^series
+theta: # theta series
 	grep -P "[Tt]heta" jcat25.txt | grep -P "^%[NFC]" \
 	| grep -vi series \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp

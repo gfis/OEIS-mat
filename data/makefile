@@ -147,7 +147,15 @@ pinfo: # generate asprog and asxref
 	cd $(COMMON) ; make asprog ; make asxref
 load4:
 	make pinfo
-	cd ../common ; make asdata_load asinfo_load asname_load bfinfo_load joeis_reload asprog_load asxref_load
+	cd ../common ; make \
+	  asdata_load \
+	  asinfo_load \
+	  asname_load \
+	  bfinfo_load \
+	  joeis_reload \
+	  asprog_load \
+	  asxref_load \
+	  bflink bflink_load
 	make algol_pack_common
 reflect:
 	cd $(FISCHER)/reflect ; make -i ; make vector
@@ -160,7 +168,7 @@ titan_get:
 	scp gfis@atair:~/work/gits/OEIS-mat/data/*_pack.tgz .
 	ls -1 *.tgz | xargs -l tar -xzvf
 	mv -v   stripped names                                                     ../common/
-	mv -v   asdata.txt asinfo.txt asname.txt bfinfo.txt                        ../common/
+	mv -v   asdata.txt asinfo.txt asname.txt bfinfo.txt bflink.txt             ../common/
 	mv -v   joeis_list1.all.tmp joeis_list.txt joeis_ofter.txt joeis_coral.txt ../common/
 	mv -v   jcat28.txt                                                         ../common/jcat25.txt
 	git pull
@@ -205,7 +213,7 @@ joeis_remote: # update jOEIS repository, produce lists and jcat28, pack them and
 	cp -pv   joeis_list1.all.tmp joeis_list.txt joeis_ofter.txt joeis_coral.txt ../common/
 #====
 jar_remote: # refresh jOEIS and rebuild the joeis.jar; needs > 8 GB RAM
-	ssh $(REM) "cd ~/work/gits/joeis ; git pull ; ant clean all-jar"
+	ssh $(REM) "cd ~/work/gits/joei^		s ; git pull ; ant clean all-jar"
 	scp $(REM):~/work/gits/joeis/build.tmp/joeis.jar $(JOEIS)/build.tmp/joeis.jar
 #========
 jar_push: # REM= ; distribute the local joeis.jar to some remote server
@@ -286,7 +294,7 @@ algol_pack: # get and extract the packages
 algol_pack_common: # pack recent file in $(COMMON) - to be used on dubhe
 	cd $(GITS)/OEIS-mat/common ; tar -czvf $@.tgz \
 	stripped names jcat25.txt joeis_list.txt joeis_coral.txt joeis_ofter.txt joeis_oftea.txt joeis_names.txt joeis_progress.txt \
-	asdata.txt asinfo.txt asname.txt asprog.txt asxref.txt bfinfo.txt ;\
+	asdata.txt asinfo.txt asname.txt asprog.txt asxref.txt bfinfo.txt bflink.txt ;\
 	ls -al $@.tgz
 algol_common: # copy recent database content
 	cd $(GITS)/OEIS-mat/common ; perl ue_script.pl -close ; \

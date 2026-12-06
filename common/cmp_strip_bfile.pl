@@ -73,11 +73,11 @@ while (<>) {
             } elsif (scalar(@terms) == 0) { # empty -> synthesize it
                 &synthesize("b-file was empty");
             } elsif ($offset1 != $bfimin) {
-                &synthesize("b-file had wrong offset1 $offset1 != bfimin $bfimin");
+                &synthesize("b-file had wrong bfimin $bfimin != asinfo.offset1 $offset1 ");
             } elsif ($termlist ne $datalist) { # datalist differs -> synthesize it
                 &synthesize("b-file differs from stripped data"
-                    . "\n#" . sprintf("%6d", scalar(@terms)) . " termlist=" . (length($termlist) < 100 ? $termlist : substr($termlist, 0, 64) . "..." . substr($termlist, -32))
-                    . "\n#" . sprintf("%6d", $termno)        . " datalist=" . (length($datalist) < 100 ? $datalist : substr($datalist, 0, 64) . "..." . substr($datalist, -32)));
+                    . "\n#   " . sprintf("%6d", scalar(@terms)) . " termlist=" . (length($termlist) < 100 ? $termlist : substr($termlist, 0, 64) . "..." . substr($termlist, -32))
+                    . "\n#   " . sprintf("%6d", $termno)        . " datalist=" . (length($datalist) < 100 ? $datalist : substr($datalist, 0, 64) . "..." . substr($datalist, -32)));
             } else { 
                 # existing b-file is ok
             }
@@ -86,7 +86,7 @@ while (<>) {
       # ignore lines without aseqno
     }
 } # while <> 
-print STDERR "# bfcomp: " . ($nok == 0 ? "no problems" : "$nok problems") . "\n";
+print STDERR "# cmp_strip_bfile: " . ($nok == 0 ? "no problems" : "$nok problems") . "\n";
 #--------
 sub synthesize {
     my ($message) = @_;
@@ -95,12 +95,14 @@ sub synthesize {
     open(TAR, ">", $tarname) || die "cannot write $tarname";
     print TAR "# A$seqno (b-file synthesized from seq cmp_strip.)\n";
     my $index = $offset1;
-    foreach my $term (@terms) {
-        print TAR "$index $term\n";
+    my @datas = split(/\,/, $datalist);
+    foreach my $data (@datas) {
+        print TAR "$index $data\n";
         $index ++;
     } # foreach $line
     print TAR "\n\n"; # for APH
     close(TAR);
+    print STDERR "# A$seqno: $tarname synthesized\n";
 } # synthesize
 #--------
 sub read_file { # return length read; write global $access, $buffer, $filesize
