@@ -1722,6 +1722,10 @@ theta: # theta series
 	| grep -vi series \
 	| endirect | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
 	make hmize TARGET=$@
+theta34: # theta3/4 series
+	grep -P "[Tt]heta_?[34]|[A-Z](000122|002448)" jcat25.txt | grep -P "^%[NFpto]" \
+	| endirect | grep -vP "Decimal expansion|Equals" | cut -b 4- | sed -e "s/ /\t/" | grep -vf $(FISCHER)/today.txt | tee $@.tmp
+	make hmize TARGET=$@
 this_seq:
 	grep -P ", this sequence" jcat25.txt | grep -P "^#[CY]" | grep € | endirect \
 	| cut -b 4- | perl -pe 's/ /\t/;' | grep -vf $(FISCHER)/today.txt | tee $@.tmp

@@ -213,7 +213,7 @@ joeis_remote: # update jOEIS repository, produce lists and jcat28, pack them and
 	cp -pv   joeis_list1.all.tmp joeis_list.txt joeis_ofter.txt joeis_coral.txt ../common/
 #====
 jar_remote: # refresh jOEIS and rebuild the joeis.jar; needs > 8 GB RAM
-	ssh $(REM) "cd ~/work/gits/joei^		s ; git pull ; ant clean all-jar"
+	ssh $(REM) "cd ~/work/gits/joeis ; git pull ; ant clean all-jar"
 	scp $(REM):~/work/gits/joeis/build.tmp/joeis.jar $(JOEIS)/build.tmp/joeis.jar
 #========
 jar_push: # REM= ; distribute the local joeis.jar to some remote server

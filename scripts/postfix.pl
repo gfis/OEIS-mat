@@ -1,16 +1,17 @@
 #!perl
 
-# Create a postfix (RPN) string from an expression with parentheses.
+# Create a postfix (reversed polish notation, RPN) string from an expression with parentheses.
 # @(#) $Id$
+# 2026-12-07: ")(" and -cs,-ct -> -ci,-co
 # 2026-12-06: with unary "-"; *YB=80
 # 2026-12-04, Georg Fischer: copied from OEIS-mat/scripts/postfix.pl; *ET,*US
 #
 #:# Usage:
-#:#   perl postfix.pl [-d debug] [-p priofile] [-cs source_column] [-ct target_column] [-s sep] \
+#:#   perl postfix.pl [-d debug] [-p priofile] [-ci source_column] [-co target_column] [-s sep] \
 #:#       {-to|-from} infile.seq4 > outfile.seq4
 #:#   -d  mode       0=no debugging output, 1=some, 2= more
-#:#   -cs source column (default: 1 = $(PARM1)
-#:#   -ct target column (default: cs + 1)
+#:#   -ci source column (default: 1 = $(PARM1)
+#:#   -co target column (default: ci)
 #:#   -p  file from where to read priorities (oper, prio) of operators and/or number of arguments of functions (fname, narg)
 #:#   -s  separator for target postfix strings
 #--------------------------------------------------------
@@ -21,14 +22,16 @@ my ($sec, $min, $hour, $mday, $mon, $year, $wday, $yday, $isdst) = localtime (ti
 my $timestamp = sprintf ("%04d-%02d-%02d %02d:%02d:%02d", $year + 1900, $mon + 1, $mday, $hour, $min, $sec);
 $timestamp = sprintf ("%04d-%02d-%02d", $year + 1900, $mon + 1, $mday);
 
-my $MAX_PRIO = 2906;
+my $MAX_PRIO    = 2906;
+my $PSEUDO_0    = "_0";
+my $UNARY_MINUS = "\~";
 my $debug = 0;
 if (0 && scalar(@ARGV) == 0) {
     print `grep -E "^#:#" $0 | cut -b3-`;
     exit;
 }
 my $src_col = 1; # = $(PARM1)
-my $tar_col = $src_col + 1;
+my $tar_col = $src_col;
 my $sep     = ",";  # separator for postfix strings
 my $dir     = "to";
 my %prios = # defaults for priority of operators
@@ -38,7 +41,7 @@ my %prios = # defaults for priority of operators
   , "/"  ,  5
   , "+"  ,  4
   , "-"  ,  4
-  , "-." ,  4 # unary "-"
+  , "~"  ,  4 # unary "-"
   , "neg",  4 # unary "-"
   , "<"  ,  3
   , ">"  ,  3
@@ -91,10 +94,10 @@ while (scalar(@ARGV) > 0 and ($ARGV[0] =~ m{\A[\-\+]})) {
     if (0) {
     } elsif ($opt  =~ m{d}) {
         $debug     = shift(@ARGV);
-    } elsif ($opt  =~ m{cs}) {
+    } elsif ($opt  =~ m{ci}) {
         $src_col   = shift(@ARGV);
-        $tar_col   = $src_col + 1;
-    } elsif ($opt  =~ m{ct}) {
+        $tar_col   = $src_col;
+    } elsif ($opt  =~ m{co}) {
         $tar_col   = shift(@ARGV);
     } elsif ($opt  =~ m{from}) {
         $dir       =   "from";
@@ -110,6 +113,7 @@ while (scalar(@ARGV) > 0 and ($ARGV[0] =~ m{\A[\-\+]})) {
 } # while $opt
 
 my ($aseqno, $callcode, @parms);
+my @result;
 while (<>) {
 # while (<DATA>) {
     next if !m{\A[A-Z]\d{6}\t};
@@ -134,8 +138,9 @@ sub tokenize() {
     $source = "($source)"; # enclose in "(...)" for unary "-" test
     $source =~ s{arc}{a}g; # arctan -> atan
     $source =~ s{(\d+)([a-zA-Z])}{$1\*$2}g; # insert "*": 2n -> 2*n
+    $source =~ s{\)\()}{\)\*\(}g; # insert "*": )( -> )*(
     $source =~ s{\(\+}{\(}g;    # remove unary "+"
-    $source =~ s{\(\-}{\(0\-}g; # unary "-" -> "(0-"
+    $source =~ s{\(\-}{\($PSEUDO_0$UNARY_MINUS}g; # unary: "(-" -> "(_0~"
     my @parts = split(/(\w+)/, $source);
     my @tokens;
     foreach my $part (@parts) {
@@ -153,41 +158,39 @@ sub parse {
     if ($debug >= 1) {
         print "# $aseqno\ttokens = " . join(" ", @tokens) . "\n";
     }
-    my @result = ();
+    @result = ();
     my @stack  = ();
     my $top    = -1;
     my $old_token = "";
     my $token  = "";
-    for (my $it = 0; $it < scalar(@tokens); $it ++) {
+    my $itok = 0; 
+    while ($itok < scalar(@tokens)) {
         $old_token = $token;
-        $token = $tokens[$it];
+        $token = $tokens[$itok];
         if ($token eq " ") { # ignore spaces
         } elsif ($token =~ m{\A\w+\Z}) { # append variable or function names and numbers to the result
-            if ($it < scalar(@tokens) - 1 && $tokens[$it + 1] eq "(") { # function name, before "("
+            if ($itok < scalar(@tokens) - 1 && $tokens[$itok + 1] eq "(") { # function name, before "("
                 push(@stack, $token); $top ++;
-            } elsif ($token eq "0" && $tokens[$it + 1] eq "-") {
-                $tokens[$it + 1] = "-.";
-                # push(@result, ""); # instead of "0"
             } else { # variable name or number
-                push(@result, $token);
+                &append($token);
             }
         } elsif ($token eq ",") { # pop until "(" or stack empty
             while (scalar(@stack) > 0 && $stack[$top] ne "(") {
                 my $op1 = pop(@stack); $top --;
-                push(@result, $op1);
+                &append($op1);
             }
         } elsif ($token eq "(") { # push "("
             push(@stack, $token); $top ++;
         } elsif ($token eq ")") { # ")" - pop down to "("
             while (scalar(@stack) > 0 && $stack[$top] ne "(") {
                 my $op1 = pop(@stack); $top --;
-                push(@result, $op1);
+                &append($op1);
             }
             if ($top >= 0 && $stack[$top] eq "(") {
                 pop(@stack); $top --;
                 if ($top >= 0 && defined($fargs{$stack[$top]})) { # is a function name
                     my $op2 = pop(@stack); $top --;
-                    push(@result, $op2);
+                    &append($op2);
                 }
             } else {
                 print "missing corresponding \"(\"\n";
@@ -200,7 +203,7 @@ sub parse {
                 my $op2 = "";
                 while ($top >= 0 && $stack[$top] ne "(" && $prios{$stack[$top]} >= $prio1) {
                     $op2 = pop(@stack); $top --;
-                    push(@result, ($op2 eq "-.") ? "neg" : $op2);
+                    &append(($op2 eq "-.") ? "neg" : $op2);
                 } # while
                 push(@stack, $op1 eq "-." ? "neg" : $op1); $top ++;
             } else {
@@ -210,13 +213,25 @@ sub parse {
         }
         if ($debug >= 2) {
             print "# token $token\t stack[0..$top]: " . join(";", @stack) . "\t\tresult: " . join(",", @result) . "\n";
-        }
-    } # for $it
+        }     
+        $itok ++;
+    } # while $itok
     while ($top >= 0) {
-        push(@result, $stack[$top --]);
+        &append($stack[$top --]);
     }
     return @result;
 } # sub parse
+#----
+sub append { # to @result
+    my ($token) = @_;
+    if ($token eq $PSEUDO_0) { # ignore
+    } else {
+        if ($token eq $UNARY_MINUS) {
+            $token = "neg";
+        }
+        push(@result, $token);
+    }
+} # append
 #----
 sub generate {
     my @tokens = @_;
@@ -229,9 +244,10 @@ sub generate {
     my $top        = -1;
     my $old_token  = "";
     my $token      = "";
-    for (my $it = 0; $it < scalar(@tokens); $it ++) {
+    my $itok = 0; 
+    while ($itok < scalar(@tokens)) {
         $old_token = $token;
-        $token = $tokens[$it];
+        $token = $tokens[$itok];
         if ($token =~ m{\A *\z}) { # ignore empty/spaces - should not happen
         } elsif (($token =~ m{\A\w+\Z}) && $token ne "neg") { # number, variable or function name
             my $op = $token;
@@ -281,8 +297,9 @@ sub generate {
         }
         if ($debug >= 2) {
             print "# token $token\t stack[0..$top]: " . join(";", @oper_stack) . " prios=" . join(".", @prio_stack) . "\n";
-        }
-    } # for $it
+        }          
+        $itok ++;
+    } # while $itok
     return $oper_stack[$top];
 } # sub generate
 #----
@@ -313,3 +330,4 @@ A323296	egf	0	exp(-x^2/2 - x^3/3 + 5*x^4/24 + x^2*exp(x)/2)	x,2,^,2,/,x,3,^,3,/,
 A309878	egf	0	-exp(x)*(-x + 2*sin(x))+x	x,exp,x,2,x,sin,*,+,neg,*,neg
 A308520	egf	0	exp(-x)*(1 + x + x^2/2)*(sec(x) + tan(x))	x,neg,exp,1,x,+,x,2,^,2,/,+,*,x,sec,x,tan,+,*
 A334562	egf	0	exp(-(x+x^2+x^3))
+A086660	egf	0	exp(-(exp(x)-1)^2)
